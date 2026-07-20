@@ -23,6 +23,7 @@
                 <li class="nav-item"><a class="nav-link" href="/client/depot">Dépôt</a></li>
                 <li class="nav-item"><a class="nav-link" href="/client/retrait">Retrait</a></li>
                 <li class="nav-item"><a class="nav-link" href="/client/transfert">Transfert</a></li>
+                <li class="nav-item"><a class="nav-link" href="/client/envoi_multiple">Envoi multiple</a></li>
                 <li class="nav-item"><a class="nav-link" href="/client/historique">Historique</a></li>
             </ul>
             <span class="navbar-text text-white me-3"><?= esc(session()->get('numero_telephone')) ?></span>

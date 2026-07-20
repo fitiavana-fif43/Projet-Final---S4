@@ -12,8 +12,9 @@ class GainController extends BaseController
         $transactionModel = new TransactionModel();
 
         return view('admin/gains', [
-            'gainsParType' => $transactionModel->gainsParType(),
-            'gainTotal'    => $transactionModel->gainTotal(),
+            'gainsOperateur' => $transactionModel->gainsOperateurParType(),
+            'gainsExterne'   => $transactionModel->gainsExterneParOperateur(),
+            'gainTotal'      => $transactionModel->gainTotal(),
         ]);
     }
 }

@@ -60,31 +60,54 @@ CREATE TABLE comptes (
 );
 
 -- ---------------------------------------------------------------------
+-- Table: autres_operateurs  (V2)
+-- Préfixes des opérateurs concurrents + commission additionnelle
+-- appliquée aux transferts sortants vers ces opérateurs.
+-- montant_regle : cumul déjà "réglé/envoyé" à cet opérateur (suivi de règlement)
+-- ---------------------------------------------------------------------
+DROP TABLE IF EXISTS autres_operateurs;
+CREATE TABLE autres_operateurs (
+    id                      INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom                     TEXT NOT NULL,
+    prefixe                 TEXT NOT NULL UNIQUE,
+    commission_pourcentage  REAL NOT NULL DEFAULT 0,
+    actif                   INTEGER NOT NULL DEFAULT 1,
+    montant_regle           REAL NOT NULL DEFAULT 0,
+    date_creation           TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ---------------------------------------------------------------------
 -- Table: transactions
 -- Historique de toutes les opérations (dépôt / retrait / transfert)
+-- autre_operateur_id : renseigné uniquement pour un transfert sortant
+--                       vers un autre opérateur (V2)
+-- commission_externe  : commission additionnelle prélevée pour ce transfert (V2)
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS transactions;
 CREATE TABLE transactions (
     id                      INTEGER PRIMARY KEY AUTOINCREMENT,
     compte_id               INTEGER NOT NULL,
     compte_destination_id   INTEGER,
+    autre_operateur_id      INTEGER,
     type_operation_id       INTEGER NOT NULL,
     montant                 REAL NOT NULL,
     frais                   REAL NOT NULL DEFAULT 0,
+    commission_externe      REAL NOT NULL DEFAULT 0,
     solde_apres             REAL NOT NULL,
     statut                  TEXT NOT NULL DEFAULT 'reussi',
     date_transaction        TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (compte_id) REFERENCES comptes(id),
     FOREIGN KEY (compte_destination_id) REFERENCES comptes(id),
+    FOREIGN KEY (autre_operateur_id) REFERENCES autres_operateurs(id),
     FOREIGN KEY (type_operation_id) REFERENCES types_operation(id)
 );
 
 -- ---------------------------------------------------------------------
--- Vue: vw_gains_par_type
--- Total des frais perçus par type d'opération
+-- Vue: vw_gains_operateur_par_type  (V2 - gains "internes" uniquement)
+-- Total des frais perçus par type d'opération, hors transferts externes
 -- ---------------------------------------------------------------------
-DROP VIEW IF EXISTS vw_gains_par_type;
-CREATE VIEW vw_gains_par_type AS
+DROP VIEW IF EXISTS vw_gains_operateur_par_type;
+CREATE VIEW vw_gains_operateur_par_type AS
 SELECT
     t.id            AS type_operation_id,
     t.code          AS code,
@@ -93,18 +116,64 @@ SELECT
     COALESCE(SUM(tr.montant), 0) AS total_montant,
     COALESCE(SUM(tr.frais), 0)   AS total_frais
 FROM types_operation t
-LEFT JOIN transactions tr ON tr.type_operation_id = t.id AND tr.statut = 'reussi'
+LEFT JOIN transactions tr
+    ON tr.type_operation_id = t.id
+   AND tr.statut = 'reussi'
+   AND tr.autre_operateur_id IS NULL
 GROUP BY t.id, t.code, t.libelle;
 
 -- ---------------------------------------------------------------------
+-- Vue: vw_gains_externe_par_operateur  (V2)
+-- Frais de transfert + commission perçus sur les transferts sortants
+-- vers chaque autre opérateur
+-- ---------------------------------------------------------------------
+DROP VIEW IF EXISTS vw_gains_externe_par_operateur;
+CREATE VIEW vw_gains_externe_par_operateur AS
+SELECT
+    ao.id                           AS autre_operateur_id,
+    ao.nom                          AS nom,
+    ao.prefixe                      AS prefixe,
+    COUNT(tr.id)                    AS nb_operations,
+    COALESCE(SUM(tr.montant), 0)    AS total_montant,
+    COALESCE(SUM(tr.frais), 0)      AS total_frais,
+    COALESCE(SUM(tr.commission_externe), 0) AS total_commission
+FROM autres_operateurs ao
+LEFT JOIN transactions tr
+    ON tr.autre_operateur_id = ao.id
+   AND tr.statut = 'reussi'
+GROUP BY ao.id, ao.nom, ao.prefixe;
+
+-- ---------------------------------------------------------------------
 -- Vue: vw_gains_total
--- Gain total de l'opérateur (tous frais confondus)
+-- Gain total de l'opérateur (frais internes + frais et commissions externes)
 -- ---------------------------------------------------------------------
 DROP VIEW IF EXISTS vw_gains_total;
 CREATE VIEW vw_gains_total AS
-SELECT COALESCE(SUM(frais), 0) AS gain_total, COUNT(*) AS nb_operations
+SELECT
+    COALESCE(SUM(frais), 0) + COALESCE(SUM(commission_externe), 0) AS gain_total,
+    COUNT(*) AS nb_operations
 FROM transactions
 WHERE statut = 'reussi';
+
+-- ---------------------------------------------------------------------
+-- Vue: vw_montants_a_envoyer  (V2)
+-- Situation des montants (principal) à reverser à chaque autre opérateur
+-- suite aux transferts sortants de nos clients vers leurs numéros
+-- ---------------------------------------------------------------------
+DROP VIEW IF EXISTS vw_montants_a_envoyer;
+CREATE VIEW vw_montants_a_envoyer AS
+SELECT
+    ao.id                        AS autre_operateur_id,
+    ao.nom                       AS nom,
+    ao.prefixe                   AS prefixe,
+    COALESCE(SUM(tr.montant), 0) AS total_envoye,
+    ao.montant_regle             AS montant_regle,
+    COALESCE(SUM(tr.montant), 0) - ao.montant_regle AS montant_restant
+FROM autres_operateurs ao
+LEFT JOIN transactions tr
+    ON tr.autre_operateur_id = ao.id
+   AND tr.statut = 'reussi'
+GROUP BY ao.id, ao.nom, ao.prefixe, ao.montant_regle;
 
 -- ---------------------------------------------------------------------
 -- Vue: vw_comptes_situation
@@ -161,3 +230,8 @@ VALUES
 INSERT INTO comptes (numero_telephone, solde) VALUES
     ('0331234567', 50000),
     ('0372345678', 20000);
+
+-- Autres opérateurs (V2) : préfixes concurrents + commission additionnelle
+INSERT INTO autres_operateurs (nom, prefixe, commission_pourcentage, actif) VALUES
+    ('Opérateur A', '032', 2.0, 1),
+    ('Opérateur B', '031', 2.5, 1);

@@ -13,7 +13,16 @@
                 <div class="mb-3">
                     <label class="form-label">Montant (Ar)</label>
                     <input type="number" step="1" min="1" name="montant" class="form-control form-control-lg" required>
-                    <div class="form-text">Des frais s'appliquent selon le barème en vigueur.</div>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" name="inclure_frais" value="1" id="inclureFrais">
+                    <label class="form-check-label" for="inclureFrais">
+                        Inclure les frais dans le montant retiré
+                    </label>
+                    <div class="form-text">
+                        Si coché : vous recevrez exactement le montant saisi, les frais seront déduits en plus.<br>
+                        Si décoché : les frais sont déduits du montant saisi.
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-lg w-100">Retirer</button>
             </form>

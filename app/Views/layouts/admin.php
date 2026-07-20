@@ -18,7 +18,9 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="/admin/prefixes">Préfixes</a></li>
                 <li class="nav-item"><a class="nav-link" href="/admin/operations">Types & barèmes</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/autres_operateurs">Autres opérateurs</a></li>
                 <li class="nav-item"><a class="nav-link" href="/admin/gains">Situation des gains</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/montants_a_envoyer">Montants à envoyer</a></li>
                 <li class="nav-item"><a class="nav-link" href="/admin/comptes">Comptes clients</a></li>
             </ul>
             <a href="/login" class="btn btn-outline-light btn-sm">Espace client</a>

@@ -6,8 +6,8 @@
  * Usage : php init-db.php
  */
 
-$root   = __DIR__;
-$sqlFile = $root . '/base.sql';
+$root   = dirname(__DIR__);
+$sqlFile = $root . '/app/base.sql';
 $dbDir   = $root . '/writable/database';
 $dbFile  = $dbDir . '/mobile_money.db';
 

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\AutreOperateurModel;
 use App\Models\CompteModel;
 use App\Models\PrefixeModel;
 
@@ -18,7 +19,7 @@ class AuthController extends BaseController
     }
 
     /**
-     * Traite la connexion : vérifie le préfixe, crée le compte si besoin, ouvre la session.
+     * Traite la connexion : vérifie le préfixe (interne ou externe), crée le compte si besoin, ouvre la session.
      */
     public function authentifier()
     {
@@ -29,20 +30,29 @@ class AuthController extends BaseController
         }
 
         $prefixeModel = new PrefixeModel();
+        $autreOperateurModel = new AutreOperateurModel();
 
-        if (! $prefixeModel->prefixeValide($numero)) {
-            return redirect()->to('/login')->with('erreur', 'Ce préfixe n\'est pas pris en charge par l\'opérateur.');
+        // Vérifier d'abord les préfixes internes
+        if ($prefixeModel->prefixeValide($numero)) {
+            $compteModel = new CompteModel();
+            $compte      = $compteModel->trouverOuCreer($numero);
+
+            session()->set([
+                'compte_id'        => $compte['id'],
+                'numero_telephone' => $compte['numero_telephone'],
+            ]);
+
+            return redirect()->to('/client/solde');
         }
 
-        $compteModel = new CompteModel();
-        $compte      = $compteModel->trouverOuCreer($numero);
+        // Vérifier les préfixes des autres opérateurs
+        $autreOperateur = $autreOperateurModel->trouverParNumero($numero);
 
-        session()->set([
-            'compte_id'        => $compte['id'],
-            'numero_telephone' => $compte['numero_telephone'],
-        ]);
+        if ($autreOperateur !== null && $autreOperateur['actif']) {
+            return redirect()->to('/login')->with('erreur', 'Ce numéro appartient à l\'opérateur ' . $autreOperateur['nom'] . '. Veuillez utiliser un numéro de notre opérateur.');
+        }
 
-        return redirect()->to('/client/solde');
+        return redirect()->to('/login')->with('erreur', 'Ce préfixe n\'est pas pris en charge par l\'opérateur.');
     }
 
     public function logout()

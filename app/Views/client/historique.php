@@ -14,8 +14,10 @@
                         <th>Date</th>
                         <th>Type</th>
                         <th>Sens</th>
+                        <th>Opérateur</th>
                         <th class="text-end">Montant</th>
                         <th class="text-end">Frais</th>
+                        <th class="text-end">Commission ext.</th>
                         <th class="text-end">Solde après</th>
                     </tr>
                 </thead>
@@ -37,8 +39,18 @@
                                 —
                             <?php endif; ?>
                         </td>
+                        <td>
+                            <?php if ($h['type_code'] === 'transfert' && ! empty($h['autre_operateur_nom'])): ?>
+                                <span class="badge bg-secondary"><?= esc($h['autre_operateur_nom']) ?></span>
+                            <?php elseif ($h['type_code'] === 'transfert' && ! empty($h['compte_destination_id'])): ?>
+                                <span class="badge bg-primary">Interne</span>
+                            <?php else: ?>
+                                —
+                            <?php endif; ?>
+                        </td>
                         <td class="text-end"><?= number_format((float) $h['montant'], 0, ',', ' ') ?> Ar</td>
                         <td class="text-end"><?= number_format((float) $h['frais'], 0, ',', ' ') ?> Ar</td>
+                        <td class="text-end"><?= number_format((float) ($h['commission_externe'] ?? 0), 0, ',', ' ') ?> Ar</td>
                         <td class="text-end"><?= number_format((float) $h['solde_apres'], 0, ',', ' ') ?> Ar</td>
                     </tr>
                 <?php endforeach; ?>

@@ -29,6 +29,9 @@ $routes->group('client', ['filter' => 'clientAuth'], static function ($routes) {
 
     $routes->get('transfert', 'Client\OperationController::transfert');
     $routes->post('transfert', 'Client\OperationController::transfertValider');
+
+    $routes->get('envoi_multiple', 'Client\OperationController::envoiMultiple');
+    $routes->post('envoi_multiple', 'Client\OperationController::envoiMultipleValider');
 });
 
 // ---------------------------------------------------------------------
@@ -51,4 +54,15 @@ $routes->group('admin', static function ($routes) {
 
     $routes->get('gains', 'Admin\GainController::index');
     $routes->get('comptes', 'Admin\CompteController::index');
+
+    // V2 : Autres opérateurs
+    $routes->get('autres_operateurs', 'Admin\AutreOperateurController::index');
+    $routes->post('autres_operateurs/ajouter', 'Admin\AutreOperateurController::ajouter');
+    $routes->post('autres_operateurs/modifier/(:num)', 'Admin\AutreOperateurController::modifier/$1');
+    $routes->get('autres_operateurs/basculer/(:num)', 'Admin\AutreOperateurController::basculer/$1');
+    $routes->get('autres_operateurs/supprimer/(:num)', 'Admin\AutreOperateurController::supprimer/$1');
+
+    // V2 : Montants à envoyer
+    $routes->get('montants_a_envoyer', 'Admin\SettlementController::index');
+    $routes->post('montants_a_envoyer/regler/(:num)', 'Admin\SettlementController::marquerRegle/$1');
 });

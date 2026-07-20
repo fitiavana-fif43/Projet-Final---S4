@@ -39,4 +39,13 @@ class CalculFrais
         // pourcentage : valeur_frais est exprimée en % (ex: 1.5 => 1.5%)
         return round($montant * ((float) $tranche['valeur_frais'] / 100), 2);
     }
+
+    /**
+     * Calcule la commission additionnelle (V2) prélevée pour un transfert
+     * sortant vers un autre opérateur, à partir de son % configuré.
+     */
+    public function calculerCommissionExterne(float $montant, float $commissionPourcentage): float
+    {
+        return round($montant * ($commissionPourcentage / 100), 2);
+    }
 }
