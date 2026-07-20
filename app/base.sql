@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS prefixes;
 CREATE TABLE prefixes (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     prefixe     TEXT NOT NULL UNIQUE,
+    nom         TEXT NOT NULL DEFAULT '',
     actif       INTEGER NOT NULL DEFAULT 1,
     date_creation TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -194,9 +195,11 @@ FROM comptes c;
 -- =====================================================================
 
 -- Préfixes valides de l'opérateur
-INSERT INTO prefixes (prefixe, actif) VALUES
-    ('033', 1),
-    ('037', 1);
+INSERT INTO prefixes (prefixe, nom, actif) VALUES
+    ('033', 'Orange', 1),
+    ('034', 'YAS', 1),
+    ('037', 'Opérateur principal', 1),
+    ('038', 'YAS', 1);
 
 -- Types d'opération
 INSERT INTO types_operation (code, libelle, actif) VALUES

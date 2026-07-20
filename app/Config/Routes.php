@@ -42,6 +42,7 @@ $routes->group('admin', static function ($routes) {
 
     $routes->get('prefixes', 'Admin\PrefixeController::index');
     $routes->post('prefixes/ajouter', 'Admin\PrefixeController::ajouter');
+    $routes->post('prefixes/modifier/(:num)', 'Admin\PrefixeController::modifier/$1');
     $routes->get('prefixes/basculer/(:num)', 'Admin\PrefixeController::basculer/$1');
     $routes->get('prefixes/supprimer/(:num)', 'Admin\PrefixeController::supprimer/$1');
 
