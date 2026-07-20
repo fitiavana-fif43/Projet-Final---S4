@@ -1,0 +1,29 @@
+<?= $this->extend('layouts/client') ?>
+<?= $this->section('contenu') ?>
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h4 class="mb-3">↔️ Faire un transfert</h4>
+            <?php if (! empty($erreur)): ?>
+                <div class="alert alert-danger"><?= esc($erreur) ?></div>
+            <?php endif; ?>
+            <form method="post" action="/client/transfert">
+                <?= csrf_field() ?>
+                <div class="mb-3">
+                    <label class="form-label">Numéro du destinataire</label>
+                    <input type="text" name="numero_destinataire" class="form-control form-control-lg"
+                           placeholder="0331234567" pattern="0[0-9]{9}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Montant (Ar)</label>
+                    <input type="number" step="1" min="1" name="montant" class="form-control form-control-lg" required>
+                    <div class="form-text">Des frais s'appliquent selon le barème en vigueur.</div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg w-100">Transférer</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection() ?>
