@@ -4,7 +4,7 @@
 <div class="row justify-content-center mt-5">
     <div class="col-md-5">
         <div class="card p-4">
-            <h3 class="mb-1 text-center">📱 Mobile Money</h3>
+            <h3 class="mb-1 text-center">📱 PAPA Money</h3>
             <p class="text-muted text-center mb-4">Connectez-vous avec votre numéro de téléphone</p>
 
             <?php if (! empty($erreur)): ?>
