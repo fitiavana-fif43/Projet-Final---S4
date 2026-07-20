@@ -31,7 +31,7 @@ class CompteModel extends Model
         $id = $this->insert([
             'numero_telephone' => $numero,
             'solde'            => 0,
-        ], true);
+        ]);
 
         return $this->find($id);
     }
