@@ -1,61 +1,92 @@
-# CodeIgniter 4 Framework
+# Mobile Money — Simulateur d'opérateur (Projet Final S4)
 
-## What is CodeIgniter?
+Application simulant un opérateur de mobile money, développée avec
+**PHP / CodeIgniter 4**, **SQLite3**, **Bootstrap 5**.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Fonctionnalités (Version 1)
 
-This repository holds the distributable version of the framework.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+**Côté opérateur** (`/admin`)
+- Configuration des préfixes valables (ex: 033, 037)
+- Types d'opération (dépôt, retrait, transfert) + barèmes de frais par tranche de montant (modifiables)
+- Situation des gains (frais perçus, par type d'opération et au total)
+- Situation des comptes clients
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+**Côté client** (`/login`, `/client/*`)
+- Login automatique par numéro de téléphone (compte créé automatiquement, aucune inscription)
+- Consultation du solde
+- Dépôt / Retrait / Transfert (frais calculés automatiquement)
+- Historique des opérations
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Prérequis
 
-## Important Change with index.php
+- PHP >= 8.1 avec l'extension `sqlite3` / `pdo_sqlite` activée
+- Composer
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## Installation et lancement en local
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+\`\`\`bash
+# 1. Installer les dépendances PHP
+composer install
 
-**Please** read the user guide for a better explanation of how CI4 works!
+# 2. Vérifier le fichier .env (déjà fourni, à adapter si besoin)
+#    Si absent : cp env .env
 
-## Repository Management
+# 3. Initialiser la base de données SQLite à partir de base.sql
+php init-db.php
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+# 4. Lancer le serveur de développement
+php spark serve
+\`\`\`
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+L'application est alors accessible sur **http://localhost:8080**.
 
-## Contributing
+## Comptes de démonstration
 
-We welcome contributions from the community.
+Le script `init-db.php` crée deux comptes de test (préfixes 033 et 037) :
 
-Please read the [*Contributing to CodeIgniter*](https://github.com/codeigniter4/CodeIgniter4/blob/develop/CONTRIBUTING.md) section in the development repository.
+| Numéro     | Solde initial |
+|------------|---------------|
+| 0331234567 | 50 000 Ar     |
+| 0372345678 | 20 000 Ar     |
 
-## Server Requirements
+Connectez-vous simplement avec l'un de ces numéros sur `/login`, ou avec
+n'importe quel autre numéro commençant par un préfixe actif (033 ou 037) :
+le compte sera créé automatiquement avec un solde de 0.
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+Accès opérateur (back-office) : **http://localhost:8080/admin**
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+## Réinitialiser la base
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+\`\`\`bash
+php init-db.php
+\`\`\`
+Le script demande confirmation avant d'écraser une base existante.
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+## Structure du projet
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+\`\`\`
+app/
+  Controllers/
+    AuthController.php          -> login client par numéro
+    Admin/                      -> back-office opérateur
+    Client/                     -> espace client
+  Models/                       -> accès aux données (Prefixe, TypeOperation, BaremeFrais, Compte, Transaction)
+  Libraries/CalculFrais.php     -> logique de calcul des frais par tranche
+  Filters/ClientAuth.php        -> protège les routes /client/*
+  Views/
+    layouts/                    -> gabarits Bootstrap (client / admin)
+    client/, admin/             -> vues
+base.sql                        -> schéma + données (tables, vues, seed)
+init-db.php                     -> script d'initialisation de la base SQLite
+Taches.md                       -> suivi des travaux du binôme
+\`\`\`
+
+## Notes techniques
+
+- Les montants sont exprimés en Ariary (Ar), sans décimales.
+- Règles de calcul appliquées :
+  - **Dépôt** : le compte est crédité du montant (frais nul par défaut, configurable).
+  - **Retrait** : le compte est débité de `montant + frais`.
+  - **Transfert** : l'émetteur est débité de `montant + frais`, le destinataire est crédité du `montant`.
+- Toutes les opérations sont enregistrées dans `transactions` et visibles dans l'historique client
+  ainsi que dans la situation des gains côté opérateur.
