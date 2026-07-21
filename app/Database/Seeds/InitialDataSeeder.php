@@ -37,8 +37,8 @@ class InitialDataSeeder extends Seeder
         ]);
 
         $this->db->table('autres_operateurs')->insertBatch([
-            ['nom' => 'Opérateur A', 'prefixe' => '032', 'commission_pourcentage' => 2.0, 'actif' => 1],
-            ['nom' => 'Opérateur B', 'prefixe' => '031', 'commission_pourcentage' => 2.5, 'actif' => 1],
+            ['nom' => 'Orange', 'prefixe' => '032', 'commission_pourcentage' => 2.0, 'actif' => 1],
+            ['nom' => 'YAS', 'prefixe' => '034', 'commission_pourcentage' => 2.0, 'actif' => 1],
         ]);
     }
 }

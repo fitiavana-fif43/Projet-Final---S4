@@ -18,8 +18,8 @@
                     <input type="text" name="numero_destinataire" class="form-control form-control-lg"
                            placeholder="0331234567" pattern="0[0-9]{9}" required>
                     <div class="form-text">
-                        Interne : 033, 037<br>
-                        Externe : 031 (Opérateur B), 032 (Opérateur A)
+                        Interne : 033, 037, 038<br>
+                        Externe : 032 (Orange), 034 (YAS)
                     </div>
                 </div>
                 <div class="mb-4">

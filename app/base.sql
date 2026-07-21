@@ -236,5 +236,5 @@ INSERT INTO comptes (numero_telephone, solde) VALUES
 
 -- Autres opérateurs (V2) : préfixes concurrents + commission additionnelle
 INSERT INTO autres_operateurs (nom, prefixe, commission_pourcentage, actif) VALUES
-    ('Opérateur A', '032', 2.0, 1),
+    ('Orange', '032', 2.0, 1),
     ('Opérateur B', '031', 2.5, 1);
