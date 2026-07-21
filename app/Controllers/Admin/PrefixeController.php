@@ -26,6 +26,7 @@ class PrefixeController extends BaseController
     public function ajouter()
     {
         $prefixe = trim((string) $this->request->getPost('prefixe'));
+        $nom     = trim((string) $this->request->getPost('nom'));
 
         if (! preg_match('/^[0-9]{3}$/', $prefixe)) {
             return redirect()->to('/admin/prefixes')->with('erreur', 'Le préfixe doit contenir exactement 3 chiffres.');
@@ -35,9 +36,28 @@ class PrefixeController extends BaseController
             return redirect()->to('/admin/prefixes')->with('erreur', 'Ce préfixe existe déjà.');
         }
 
-        $this->model->insert(['prefixe' => $prefixe, 'actif' => 1]);
+        $this->model->insert(['prefixe' => $prefixe, 'nom' => $nom, 'actif' => 1]);
 
         return redirect()->to('/admin/prefixes')->with('succes', 'Préfixe ajouté.');
+    }
+
+    public function modifier(int $id)
+    {
+        $prefixe = $this->model->find($id);
+
+        if (! $prefixe) {
+            return redirect()->to('/admin/prefixes')->with('erreur', 'Préfixe introuvable.');
+        }
+
+        $nom     = trim((string) $this->request->getPost('nom'));
+        $actif   = (int) $this->request->getPost('actif');
+
+        $this->model->update($id, [
+            'nom'   => $nom,
+            'actif' => $actif,
+        ]);
+
+        return redirect()->to('/admin/prefixes')->with('succes', 'Préfixe modifié.');
     }
 
     public function basculer(int $id)

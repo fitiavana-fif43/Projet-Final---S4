@@ -8,7 +8,7 @@ class PrefixeModel extends Model
 {
     protected $table            = 'prefixes';
     protected $primaryKey       = 'id';
-    protected $allowedFields    = ['prefixe', 'actif'];
+    protected $allowedFields    = ['prefixe', 'nom', 'actif'];
     protected $useTimestamps    = false;
     protected $returnType       = 'array';
 
