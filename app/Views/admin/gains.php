@@ -43,7 +43,7 @@
     </div>
 
     <!-- Gains internes -->
-    <div class="table-card animate-fade-in-delay-2">
+    <div class="table-card">
         <h5 class="mb-3"><i class="fas fa-network-wired me-2 text-primary-custom"></i>Gains opérateur interne</h5>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -56,21 +56,27 @@
                     </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($gainsOperateur as $g): ?>
+                <?php if (! empty($gainsOperateur)): ?>
+                    <?php foreach ($gainsOperateur as $g): ?>
+                        <tr>
+                            <td class="fw-600"><?= esc($g['libelle']) ?></td>
+                            <td class="text-end"><?= (int) $g['nb_operations'] ?></td>
+                            <td class="text-end"><?= number_format((float) $g['total_montant'], 0, ',', ' ') ?> Ar</td>
+                            <td class="text-end fw-700 text-success"><?= number_format((float) $g['total_frais'], 0, ',', ' ') ?> Ar</td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
                     <tr>
-                        <td class="fw-600"><?= esc($g['libelle']) ?></td>
-                        <td class="text-end"><?= (int) $g['nb_operations'] ?></td>
-                        <td class="text-end"><?= number_format((float) $g['total_montant'], 0, ',', ' ') ?> Ar</td>
-                        <td class="text-end fw-700 text-success"><?= number_format((float) $g['total_frais'], 0, ',', ' ') ?> Ar</td>
+                        <td colspan="4" class="text-center text-muted">Aucun gain interne disponible pour le moment.</td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
 
     <!-- Gains externes -->
-    <div class="table-card mt-4 animate-fade-in-delay-3">
+    <div class="table-card mt-4">
         <h5 class="mb-3"><i class="fas fa-globe me-2 text-accent"></i>Gains opérateurs externes (transferts sortants)</h5>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -85,18 +91,24 @@
                     </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($gainsExterne as $g): ?>
+                <?php if (! empty($gainsExterne)): ?>
+                    <?php foreach ($gainsExterne as $g): ?>
+                        <tr>
+                            <td class="fw-600"><?= esc($g['nom']) ?> (<?= esc($g['prefixe']) ?>)</td>
+                            <td class="text-end"><?= (int) $g['nb_operations'] ?></td>
+                            <td class="text-end"><?= number_format((float) $g['total_montant'], 0, ',', ' ') ?> Ar</td>
+                            <td class="text-end"><?= number_format((float) $g['total_frais'], 0, ',', ' ') ?> Ar</td>
+                            <td class="text-end"><?= number_format((float) $g['total_commission'], 0, ',', ' ') ?> Ar</td>
+                            <td class="text-end fw-700 text-primary-custom">
+                                <?= number_format((float) ($g['total_frais'] + $g['total_commission']), 0, ',', ' ') ?> Ar
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
                     <tr>
-                        <td class="fw-600"><?= esc($g['nom']) ?> (<?= esc($g['prefixe']) ?>)</td>
-                        <td class="text-end"><?= (int) $g['nb_operations'] ?></td>
-                        <td class="text-end"><?= number_format((float) $g['total_montant'], 0, ',', ' ') ?> Ar</td>
-                        <td class="text-end"><?= number_format((float) $g['total_frais'], 0, ',', ' ') ?> Ar</td>
-                        <td class="text-end"><?= number_format((float) $g['total_commission'], 0, ',', ' ') ?> Ar</td>
-                        <td class="text-end fw-700 text-primary-custom">
-                            <?= number_format((float) ($g['total_frais'] + $g['total_commission']), 0, ',', ' ') ?> Ar
-                        </td>
+                        <td colspan="6" class="text-center text-muted">Aucun gain externe disponible pour le moment.</td>
                     </tr>
-                <?php endforeach; ?>
+                <?php endif; ?>
                 </tbody>
             </table>
         </div>
