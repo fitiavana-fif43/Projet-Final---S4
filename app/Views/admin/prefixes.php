@@ -46,7 +46,7 @@
                     <?php foreach ($prefixes as $p): ?>
                         <tr>
                             <td class="fw-700"><?= esc($p['prefixe']) ?></td>
-                            <td><?= esc($p['nom']) ?></td>
+                            <td><?= esc($p['nom'] ?? '') ?></td>
                             <td>
                                 <span class="badge badge-<?= $p['actif'] ? 'depot' : 'retrait' ?>">
                                     <i class="fas fa-<?= $p['actif'] ? 'check-circle' : 'times-circle' ?> me-1"></i>
@@ -59,7 +59,7 @@
                                         data-bs-target="#modifierModal"
                                         data-id="<?= $p['id'] ?>"
                                         data-prefixe="<?= esc($p['prefixe']) ?>"
-                                        data-nom="<?= esc($p['nom']) ?>"
+                                        data-nom="<?= esc($p['nom'] ?? '') ?>"
                                         data-actif="<?= $p['actif'] ?>">
                                     <i class="fas fa-edit"></i>
                                 </button>

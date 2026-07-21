@@ -9,8 +9,8 @@ class InitialDataSeeder extends Seeder
     public function run()
     {
         $this->db->table('prefixes')->insertBatch([
-            ['prefixe' => '033', 'actif' => 1],
-            ['prefixe' => '037', 'actif' => 1],
+            ['prefixe' => '033', 'nom' => 'Préfixe 033', 'actif' => 1],
+            ['prefixe' => '037', 'nom' => 'Préfixe 037', 'actif' => 1],
         ]);
 
         $this->db->table('types_operation')->insertBatch([

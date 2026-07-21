@@ -26,6 +26,7 @@ class CreateMobileMoneySchema extends Migration
 CREATE TABLE prefixes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     prefixe TEXT NOT NULL UNIQUE,
+    nom TEXT NOT NULL,
     actif INTEGER NOT NULL DEFAULT 1,
     date_creation TEXT NOT NULL DEFAULT (datetime('now'))
 );
